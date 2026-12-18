@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultCollect — Tienda & Carrito de Coleccionables</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Font Awesome 6 -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+  />
+
+  <!-- Select2 CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/select2@4.2.0/dist/css/select2.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="main.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-gem"></i>
+        </div>
+        <div>
+          <h1>VaultCollect</h1>
+          <span>Collector's Edition Store</span>
+        </div>
+      </div>
+
+      <div class="topbar-stats">
+        <div class="pill-badge">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Autenticidad Verificada</span>
+        </div>
+        <button type="button" id="scrollToCartBtn" class="cart-pill-btn">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span id="headerCartCount">0</span> piezas
+          <strong id="headerCartTotal">$0.00</strong>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="container main-grid">
+    <!-- Columna Izquierda: Formulario + Catálogo -->
+    <section class="left-column">
+      <!-- Card: Agregar artículo personalizado -->
+      <div class="panel form-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow"><i class="fa-solid fa-plus-circle"></i> Registro Rápido</span>
+            <h2>Agregar pieza al carrito</h2>
+          </div>
+          <span class="hint-chip">Nombre + Precio manual</span>
+        </div>
+
+        <form id="customItemForm" novalidate>
+          <div class="form-grid">
+            <div class="field field-span-2">
+              <label for="itemName">Nombre de la pieza o coleccionable</label>
+              <div class="input-icon">
+                <i class="fa-solid fa-tag"></i>
+                <input
+                  type="text"
+                  id="itemName"
+                  placeholder="Ej. Charizard Base Set Holo, Funko Spider-Man #03..."
+                  autocomplete="off"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="itemPrice">Precio unitario (MXN)</label>
+              <div class="input-icon">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <input
+                  type="number"
+                  id="itemPrice"
+                  placeholder="0.00"
+                  min="1"
+                  step="0.01"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="itemQty">Cantidad</label>
+              <div class="qty-stepper">
+                <button type="button" class="stepper-btn" id="formQtyMinus" aria-label="Disminuir cantidad">
+                  <i class="fa-solid fa-minus"></i>
+                </button>
+                <input type="number" id="itemQty" value="1" min="1" max="99" required />
+                <button type="button" class="stepper-btn" id="formQtyPlus" aria-label="Aumentar cantidad">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="itemCategory">Categoría</label>
+              <select id="itemCategory" class="select2-field">
+                <option value="Figuras & Estatuas">Figuras &amp; Estatuas</option>
+                <option value="Cartas TCG">Cartas TCG</option>
+                <option value="Funko & Art Toys">Funko &amp; Art Toys</option>
+                <option value="Retro Gaming">Retro Gaming</option>
+                <option value="Edición Limitada">Edición Limitada</option>
+                <option value="Sneakers & Merch">Sneakers &amp; Merch</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="itemRarity">Estado / Rareza</label>
+              <select id="itemRarity" class="select2-field">
+                <option value="Mint / Sellado">Mint / Sellado</option>
+                <option value="Edición Limitada">Edición Limitada</option>
+                <option value="Primera Edición">Primera Edición</option>
+                <option value="Graded (PSA/BGS)">Graded (PSA / BGS)</option>
+                <option value="Estándar">Estándar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <div class="live-preview">
+              <span>Subtotal a agregar:</span>
+              <strong id="formPreviewSubtotal">$0.00</strong>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-cart-plus"></i>
+              <span>Agregar al Carrito</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Card: Buscador rápido con Select2 + Vitrina -->
+      <div class="panel catalog-panel">
+        <div class="panel-header catalog-header">
+          <div>
+            <span class="eyebrow"><i class="fa-solid fa-bolt"></i> Vitrina Destacada</span>
+            <h2>Piezas de Colección Disponibles</h2>
+          </div>
+
+          <div class="quick-select-wrap">
+            <select id="quickCatalogSelect" class="select2-catalog">
+              <option value=""></option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filtros por categoría -->
+        <div class="filter-pills" id="categoryFilters">
+          <button type="button" class="filter-pill active" data-category="all">Todas</button>
+          <button type="button" class="filter-pill" data-category="Cartas TCG">Cartas TCG</button>
+          <button type="button" class="filter-pill" data-category="Figuras & Estatuas">Figuras</button>
+          <button type="button" class="filter-pill" data-category="Retro Gaming">Retro Gaming</button>
+          <button type="button" class="filter-pill" data-category="Funko & Art Toys">Art Toys</button>
+        </div>
+
+        <!-- Grid de tarjetas de producto -->
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <!-- Columna Derecha: Carrito de Compras -->
+    <aside class="right-column" id="cartSection">
+      <div class="panel cart-panel">
+        <div class="panel-header cart-header">
+          <div>
+            <span class="eyebrow"><i class="fa-solid fa-bag-shopping"></i> Tu Bóveda</span>
+            <h2>Carrito de Compras</h2>
+          </div>
+          <button type="button" id="clearCartBtn" class="btn-icon-danger" title="Vaciar carrito">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+
+        <!-- Lista de items en el carrito -->
+        <div id="cartItemsList" class="cart-items-list"></div>
+
+        <!-- Controles de cupón y envío -->
+        <div class="cart-extras">
+          <div class="field">
+            <label for="shippingMethod">Método de envío</label>
+            <select id="shippingMethod" class="select2-shipping">
+              <option value="standard">Estándar ($149 MXN — Gratis desde $2,500)</option>
+              <option value="vault">Blindado con Seguro Collector ($299 MXN)</option>
+              <option value="pickup">Recoger en Tienda Boutique ($0.00)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="couponInput">Cupón de coleccionista <small>(Prueba: VAULT10 o COLLECT20)</small></label>
+            <div class="coupon-row">
+              <input type="text" id="couponInput" placeholder="Código promocional" autocomplete="off" />
+              <button type="button" id="applyCouponBtn" class="btn btn-secondary">Aplicar</button>
+            </div>
+            <div id="activeCouponBadge" class="active-coupon hidden"></div>
+          </div>
+        </div>
+
+        <!-- Resumen de totales -->
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Total de piezas</span>
+            <strong id="summaryQty">0</strong>
+          </div>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="summarySubtotal">$0.00</span>
+          </div>
+          <div class="summary-row discount-row hidden" id="summaryDiscountRow">
+            <span>Descuento (<span id="discountLabel">0%</span>)</span>
+            <span id="summaryDiscount">-$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Envío</span>
+            <span id="summaryShipping">$0.00</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-total">
+            <span>Total a pagar</span>
+            <strong id="summaryTotal">$0.00</strong>
+          </div>
+
+          <button type="button" id="checkoutBtn" class="btn btn-primary btn-checkout">
+            <i class="fa-solid fa-lock"></i>
+            <span>Finalizar Compra</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- jQuery CDN -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <!-- Select2 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.2.0/dist/js/select2.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Lógica propia -->
+  <script src="main.js"></script>
+</body>
+</html>
